@@ -116,12 +116,16 @@ function loop(){requestAnimationFrame(loop);if(!renderer)return;
  if(started){
   const speed=.11;for(const enemy of targets){
  if(enemy.userData.alive){
-  enemy.position.x =
-   enemy.userData.startX +
-   Math.sin(Date.now()*enemy.userData.speed*.01+
-   enemy.userData.phase)*3;
+  let dx=camera.position.x-enemy.position.x;
+  let dz=camera.position.z-enemy.position.z;
+  let distance=Math.hypot(dx,dz);
+
+  if(distance>1.8){
+   enemy.position.x+=dx/distance*0.025;
+   enemy.position.z+=dz/distance*0.025;
+  }
  }
-}let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
+  }}let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
   camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;
   camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
   camera.position.x=THREE.MathUtils.clamp(camera.position.x,-48,48);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-65,25);
