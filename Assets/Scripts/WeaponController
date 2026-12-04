@@ -1,0 +1,62 @@
+
+using UnityEngine;
+
+public class WeaponController : MonoBehaviour
+{
+    public Camera playerCamera;
+    public float damage = 25f;
+    public float range = 100f;
+    public int ammo = 30;
+    public int magazineSize = 30;
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+            Shoot();
+
+        if (Input.touchCount > 0)
+        {
+            Touch touch = Input.GetTouch(0);
+
+            if (touch.phase == TouchPhase.Began &&
+                touch.position.x > Screen.width * 0.65f)
+            {
+                Shoot();
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.R))
+            Reload();
+    }
+
+    void Shoot()
+    {
+        if (ammo <= 0) return;
+
+        ammo--;
+
+        RaycastHit hit;
+
+        if (Physics.Raycast(
+            playerCamera.transform.position,
+            playerCamera.transform.forward,
+            out hit, range))
+        {
+            Debug.Log("Hit: " + hit.collider.name);
+
+            TargetHealth target =
+                hit.collider.GetComponent<TargetHealth>();
+
+            if (target != null)
+                target.TakeDamage(damage);
+        }
+
+        Debug.Log("AK-47 Ammo: " + ammo);
+    }
+
+    void Reload()
+    {
+        ammo = magazineSize;
+        Debug.Log("Reloaded!");
+    }
+}
