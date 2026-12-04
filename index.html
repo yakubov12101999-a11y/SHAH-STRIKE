@@ -112,7 +112,7 @@ function shoot(){if(!started||Date.now()-lastShot<180)return;lastShot=Date.now()
 }
 function reload(){ammo=30;updateHud();msg.textContent='RELOADED';setTimeout(()=>msg.textContent='',600);}
 function start(){if(started)return;started=true;menu.style.display='none';if(isTouch)document.getElementById('controls').style.display='block';else renderer.domElement.requestPointerLock?.();}
-function function loop(){
+ function loop(){
  requestAnimationFrame(loop);
  if(!renderer)return;
 
