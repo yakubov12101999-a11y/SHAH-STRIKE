@@ -112,20 +112,44 @@ function shoot(){if(!started||Date.now()-lastShot<180)return;lastShot=Date.now()
 }
 function reload(){ammo=30;updateHud();msg.textContent='RELOADED';setTimeout(()=>msg.textContent='',600);}
 function start(){if(started)return;started=true;menu.style.display='none';if(isTouch)document.getElementById('controls').style.display='block';else renderer.domElement.requestPointerLock?.();}
-function loop(){requestAnimationFrame(loop);if(!renderer)return;
- if(started){
-  const speed=.11;for(const enemy of targets){
- if(enemy.userData.alive){
-  let dx=camera.position.x-enemy.position.x;
-  let dz=camera.position.z-enemy.position.z;
-  let distance=Math.hypot(dx,dz);
+function function loop(){
+ requestAnimationFrame(loop);
+ if(!renderer)return;
 
-  if(distance>1.8){
-   enemy.position.x+=dx/distance*0.025;
-   enemy.position.z+=dz/distance*0.025;
+ if(started){
+  const speed=.11;
+
+  // Враги преследуют игрока
+  for(const enemy of targets){
+   if(enemy.userData.alive){
+    let dx=camera.position.x-enemy.position.x;
+    let dz=camera.position.z-enemy.position.z;
+    let distance=Math.hypot(dx,dz);
+
+    if(distance>1.8){
+     enemy.position.x+=dx/distance*0.045;
+     enemy.position.z+=dz/distance*0.045;
+    }
+   }
   }
+
+  // Движение игрока
+  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y;
+  let s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
+
+  camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;
+  camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
+
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-48,48);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-65,25);
+
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
  }
-  }}let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
+
+ renderer.render(scene,camera);
+}let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
   camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;
   camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
   camera.position.x=THREE.MathUtils.clamp(camera.position.x,-48,48);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-65,25);
