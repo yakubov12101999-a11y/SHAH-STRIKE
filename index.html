@@ -127,11 +127,29 @@ function start(){if(started)return;started=true;menu.style.display='none';if(isT
     let distance=Math.hypot(dx,dz);
 
     if(distance>1.8){
-     enemy.position.x+=dx/distance*0.045;
-     enemy.position.z+=dz/distance*0.045;
+     enemy.position.x+=dx/distance*.045;
+     enemy.position.z+=dz/distance*.045;
     }
    }
   }
+
+  // Управление игроком
+  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y;
+  let s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
+
+  camera.position.x+=Math.sin(yaw)*f*speed+Math.cos(yaw)*s*speed;
+  camera.position.z-=Math.cos(yaw)*f*speed-Math.sin(yaw)*s*speed;
+
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-48,48);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-65,25);
+
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+ }
+
+ renderer.render(scene,camera);
+      }
 
   // Движение игрока
   let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y;
@@ -177,4 +195,4 @@ addEventListener('resize',()=>{if(camera){camera.aspect=innerWidth/innerHeight;c
 makeWorld();updateHud();loop();
 })();
 </script>
-</body></html>
+</body></html>з
